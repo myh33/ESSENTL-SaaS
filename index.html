@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESSENTL - Hybride Boekhoud Assistent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark: #1a1a1a;
+            --white: #ffffff;
+            --light-gray: #f8f8f8;
+            --border: #e0e0e0;
+            --success: #28a745;
+            --warning: #ffc107;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        /* Header */
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--gold);
+            letter-spacing: 3px;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: var(--gold);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), #f4d03f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-left: 4px solid var(--gold);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .stat-value.positive {
+            color: var(--success);
+        }
+
+        .stat-value.negative {
+            color: #dc3545;
+        }
+
+        /* Section Card */
+        .section-card {
+            background: var(--white);
+            border-radius: 15px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--gold), #f4d03f);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 3px dashed var(--gold);
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.05), rgba(244, 208, 63, 0.05));
+        }
+
+        .upload-area:hover {
+            border-color: #b8941f;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(244, 208, 63, 0.1));
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .upload-area input[type="file"] {
+            display: none;
+        }
+
+        /* Receipt Verification */
+        .verification-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .receipt-preview {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafafa;
+        }
+
+        .receipt-preview img {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 8px;
+        }
+
+        .receipt-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .form-input,
+        .form-select {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        .ai-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold), #f4d03f);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--dark);
+            border: 2px solid var(--gold);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table th {
+            background: var(--light-gray);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .data-table tr:hover {
+            background: #fafafa;
+        }
+
+        .status-verified {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .status-pending {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        /* Investment Advisor */
+        .advisor-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-top: 2rem;
+        }
+
+        .advisor-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .advisor-suggestion {
+            background: rgba(255,255,255,0.2);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Invoice Builder */
+        .invoice-preview {
+            border: 2px solid var(--border);
+            padding: 3rem;
+            background: var(--white);
+            border-radius: 12px;
+            margin-top: 2rem;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 3px solid var(--gold);
+        }
+
+        .invoice-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .invoice-details {
+            text-align: right;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--gold);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--gold);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .verification-grid,
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-menu {
+                display: none;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo">ESSENTL</div>
+            <ul class="nav-menu">
+                <li><a href="#" class="active" data-tab="dashboard">Dashboard</a></li>
+                <li><a href="#" data-tab="scanner">Bonnetjes</a></li>
+                <li><a href="#" data-tab="invoices">Facturen</a></li>
+                <li><a href="#" data-tab="reports">Rapporten</a></li>
+            </ul>
+            <div class="user-info">
+                <div class="avatar">JD</div>
+                <span>Jan de Vries</span>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard">
+            <h1 style="font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 2rem;">Dashboard</h1>
+            
+            <!-- Stats Dashboard -->
+            <div class="dashboard">
+                <div class="stat-card">
+                    <div class="stat-label">Te Betalen BTW</div>
+                    <div class="stat-value negative">€ 2.847,50</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Te Ontvangen BTW</div>
+                    <div class="stat-value positive">€ 1.234,00</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Netto BTW Saldo</div>
+                    <div class="stat-value negative">€ 1.613,50</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Bonnetjes Deze Maand</div>
+                    <div class="stat-value">47</div>
+                </div>
+            </div>
+
+            <!-- Investment Advisor -->
+            <div class="advisor-card">
+                <h3>💡 Investerings Adviseur</h3>
+                <p>Op basis van je huidige omzet en kosten:</p>
+                <div class="advisor-suggestion">
+                    <strong>Advies:</strong> Investeer nog <strong>€ 5.240</strong> voor 31 december om je belastbaar inkomen te verlagen.
+                    <br><br>
+                    <strong>Suggesties:</strong>
+                    <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                        <li>Nieuwe laptop of werkstation (afschrijfbaar)</li>
+                        <li>Software licenties voor volgend jaar</li>
+                        <li>Kantoormeubels of apparatuur</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Recent Receipts -->
+            <div class="section-card">
+                <h2 class="section-title">
+                    <div class="section-icon">📄</div>
+                    Recente Bonnetjes
+                </h2>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Datum</th>
+                            <th>Leverancier</th>
+                            <th>Bedrag</th>
+                            <th>BTW</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>13-02-2026</td>
+                            <td>Albert Heijn</td>
+                            <td>€ 45,60</td>
+                            <td>€ 3,99 (9%)</td>
+                            <td class="status-verified">✓ Geverifieerd</td>
+                        </tr>
+                        <tr>
+                            <td>12-02-2026</td>
+                            <td>Bol.com</td>
+                            <td>€ 234,50</td>
+                            <td>€ 49,25 (21%)</td>
+                            <td class="status-verified">✓ Geverifieerd</td>
+                        </tr>
+                        <tr>
+                            <td>11-02-2026</td>
+                            <td>Shell Tankstation</td>
+                            <td>€ 67,80</td>
+                            <td>€ 14,24 (21%)</td>
+                            <td class="status-pending">⏳ Te controleren</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Scanner Tab -->
+        <div class="tab-content" id="scanner">
+            <div class="section-card">
+                <h2 class="section-title">
+                    <div class="section-icon">📸</div>
+                    Bonnetje Scanner
+                </h2>
+                
+                <div class="upload-area" onclick="document.getElementById('receiptUpload').click()">
+                    <div class="upload-icon">📤</div>
+                    <h3>Upload een bonnetje</h3>
+                    <p>Sleep hier een foto of PDF, of klik om te uploaden</p>
+                    <input type="file" id="receiptUpload" accept="image/*,.pdf" onchange="handleReceiptUpload(event)">
+                </div>
+
+                <div class="verification-grid hidden" id="verificationArea">
+                    <div>
+                        <h3 style="margin-bottom: 1rem;">Gescande Afbeelding</h3>
+                        <div class="receipt-preview">
+                            <img id="receiptImage" src="" alt="Bonnetje">
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 1rem;">Controleer AI Data <span class="ai-badge">AI Gescand</span></h3>
+                        <form class="receipt-form" onsubmit="verifyReceipt(event)">
+                            <div class="form-group">
+                                <label class="form-label">Datum</label>
+                                <input type="date" class="form-input" id="receiptDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Leverancier</label>
+                                <input type="text" class="form-input" id="receiptSupplier" placeholder="Bijv. Albert Heijn" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Totaal Bedrag (incl. BTW)</label>
+                                <input type="number" step="0.01" class="form-input" id="receiptTotal" placeholder="€ 0,00" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">BTW Tarief</label>
+                                <select class="form-select" id="receiptVAT" required>
+                                    <option value="">Selecteer BTW tarief</option>
+                                    <option value="0">0% (Geen BTW)</option>
+                                    <option value="6">6% (Laag tarief)</option>
+                                    <option value="9">9% (Middel tarief)</option>
+                                    <option value="21">21% (Hoog tarief)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">BTW Bedrag</label>
+                                <input type="number" step="0.01" class="form-input" id="receiptVATAmount" placeholder="€ 0,00" readonly>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-success" style="flex: 1;">✓ Bevestigen & Opslaan</button>
+                                <button type="button" class="btn btn-secondary" onclick="cancelVerification()">Annuleren</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoices Tab -->
+        <div class="tab-content" id="invoices">
+            <div class="section-card">
+                <h2 class="section-title">
+                    <div class="section-icon">🧾</div>
+                    Factuur Maken
+                </h2>
+                
+                <form class="receipt-form" style="max-width: 600px;">
+                    <div class="form-group">
+                        <label class="form-label">Klant Naam</label>
+                        <input type="text" class="form-input" placeholder="Bedrijfsnaam B.V.">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Klant Email</label>
+                        <input type="email" class="form-input" placeholder="klant@bedrijf.nl">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Omschrijving</label>
+                        <input type="text" class="form-input" placeholder="Dienstverlening januari 2026">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Bedrag (excl. BTW)</label>
+                        <input type="number" step="0.01" class="form-input" placeholder="€ 0,00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">BTW Tarief</label>
+                        <select class="form-select">
+                            <option value="21">21% (Standaard)</option>
+                            <option value="9">9%</option>
+                            <option value="0">0%</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="alert('Factuur aangemaakt en verstuurd! 📧')">Factuur Aanmaken & Versturen</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div class="tab-content" id="reports">
+            <div class="section-card">
+                <h2 class="section-title">
+                    <div class="section-icon">📊</div>
+                    Rapporten & Export
+                </h2>
+                
+                <div style="max-width: 600px;">
+                    <h3 style="margin-bottom: 1rem;">Genereer Print-voor-Map PDF</h3>
+                    <p style="color: #666; margin-bottom: 1.5rem;">
+                        Bundel al je geverifieerde bonnetjes in één chronologisch PDF bestand voor je fysieke administratie.
+                    </p>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Periode</label>
+                        <select class="form-select">
+                            <option>Februari 2026</option>
+                            <option>Januari 2026</option>
+                            <option>Q4 2025</option>
+                            <option>Q3 2025</option>
+                        </select>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="alert('PDF wordt gegenereerd! 📄')">📥 Genereer PDF</button>
+                        <button class="btn btn-secondary" onclick="alert('Excel export gestart! 📊')">📊 Export naar Excel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab navigation
+        document.querySelectorAll('.nav-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabId = this.dataset.tab;
+                
+                // Update active tab
+                document.querySelectorAll('.nav-menu a').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show content
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Receipt upload simulation
+        function handleReceiptUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('receiptImage').src = e.target.result;
+                    document.getElementById('verificationArea').classList.remove('hidden');
+                    
+                    // Simulate AI OCR (mock data)
+                    setTimeout(() => {
+                        const today = new Date().toISOString().split('T')[0];
+                        document.getElementById('receiptDate').value = today;
+                        document.getElementById('receiptSupplier').value = 'Albert Heijn';
+                        document.getElementById('receiptTotal').value = '45.60';
+                        document.getElementById('receiptVAT').value = '9';
+                        calculateVAT();
+                        
+                        alert('✨ AI heeft het bonnetje gescand! Controleer de gegevens voordat je opslaat.');
+                    }, 1000);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Calculate VAT
+        document.getElementById('receiptTotal')?.addEventListener('input', calculateVAT);
+        document.getElementById('receiptVAT')?.addEventListener('change', calculateVAT);
+
+        function calculateVAT() {
+            const total = parseFloat(document.getElementById('receiptTotal')?.value || 0);
+            const vatRate = parseInt(document.getElementById('receiptVAT')?.value || 0);
+            
+            if (total && vatRate) {
+                const vatAmount = (total * vatRate) / (100 + vatRate);
+                document.getElementById('receiptVATAmount').value = vatAmount.toFixed(2);
+            }
+        }
+
+        // Verify receipt
+        function verifyReceipt(event) {
+            event.preventDefault();
+            alert('✅ Bonnetje geverifieerd en opgeslagen!\n\nDe data is toegevoegd aan je administratie.');
+            cancelVerification();
+        }
+
+        function cancelVerification() {
+            document.getElementById('verificationArea').classList.add('hidden');
+            document.getElementById('receiptUpload').value = '';
+        }
+    </script>
+</body>
+</html>
